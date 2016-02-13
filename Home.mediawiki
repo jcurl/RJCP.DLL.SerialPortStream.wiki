@@ -50,3 +50,13 @@ Why is it interesting to perform buffering? A driver might be configured to be 4
 A Write buffer may be 128KB, which one writes to. The thread in the background will write the data and issue as many write calls as is necessary to get the job done. A Read buffer may be 5MB. The background thread will read from the serial port when ever data arrives and buffers into the 5MB.
 
 So long as the I/O thread in .NET an execute every 100-200ms, it can continue to read data from the driver. Your own application doesn't need to keep to such difficult time constraints. Such issues typically arise in Automation type environments where a computer has many different peripherals. So long as the process doesn't block, your main application might sleep for 10 seconds and you've still lost no data. The MS implementation wouldn't be so simple, you have to make sure that you perform frequent read operations else the driver itself might overflow (resulting in lost data).
+
+== Future Development ==
+The SerialPortStream has been in use for the last three years using the Windows platform. Work is currently underway on porting the code to the Mono Framework, so that it will also work under Linux.
+
+=== Mono ===
+The Windows implementation will continue to be developed under the Microsoft .NET framework and Mono for Windows will not be supported.
+
+The SerialPortStream will be ported over to Linux (development on Ubuntu 14.04.x) with the newest version of Mono (4.2.1 as of now). Don't use older versions (e.g. Ubuntu 14.04 comes with Mono 3.2.8 by default) as there are some serious errors in the System.Text implementation.
+
+The port will comprise a refactoring of the source bases to simplify the class structure (even for the Windows port) and rely on a C library that needs to be compiled for the platform in question. The C-Library is in work and requires CMake to compile.
