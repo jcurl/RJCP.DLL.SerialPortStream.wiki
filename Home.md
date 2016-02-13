@@ -1,14 +1,14 @@
 # Project Description
 
-An independent implementation of System.IO.Ports.SerialPort and SerialStream for better reliability and maintainability.
+SerialPortStream is an independent implementation of System.IO.Ports.SerialPort and SerialStream for better reliability and maintainability.
 
-The SerialPortStream is a ground up implementation of a Stream that buffers data to and from a serial port. It uses low level Win32API for managing events and asynchronous I/O, using a programming model as in the MSDN PipeServer example.
+The SerialPortStream is a ground up implementation of a Stream that buffers data to and from a serial port. It uses low level Win32API for managing events and asynchronous I/O, using a programming model as in the MSDN [PipeServer](http://msdn.microsoft.com/en-us/library/windows/desktop/aa365603.aspx) example.
 
 ## Why another Serial Port implementation?
 
 Microsoft already provides a reasonable implementation for accessing the serial port. Unfortunately, documentation is sparse. When one tries to find information about how to program the serial port one comes across instead many blogs and forums describing the issues that they've observed.
 
-Through the implementation of SerialPortStream, I've used ILSpy to reverse engineer how the Microsoft implementation works, discovering many other subtle, but noteworthy implementation issues.
+Through the implementation of SerialPortStream, I've used [ILSpy](http://ilspy.net/) to reverse engineer how the Microsoft implementation works, discovering many other subtle, but noteworthy implementation issues.
 
 ### System Requirements
 
@@ -55,7 +55,7 @@ The SerialPortStream tries to solve the following issues observed:
 * You can obtain the RingIndicator pin status.
 * The Read() and Write() buffers are completely independent of the low level Windows driver.
 
-### Reading and Writing - Buffering
+#### Reading and Writing - Buffering
 
 Why is it interesting to perform buffering? A driver might be configured to be 4096 or 8192 bytes (which is quite typical). Testing with the PL2303 chipset, one can't write more than about 12KB with a single write operation.
 
