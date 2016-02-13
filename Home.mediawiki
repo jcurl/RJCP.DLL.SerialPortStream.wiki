@@ -8,55 +8,9 @@ Microsoft already provides a reasonable implementation for accessing the serial 
 
 Through the implementation of SerialPortStream, I've used [http://ilspy.net/ ILSpy] to reverse engineer how the Microsoft implementation works, discovering many other subtle, but noteworthy implementation issues.
 
-=== System Requirements ===
-==== Tested ====
-
-Software has been developed using:
-* .NET 4.0 and 4.5 on Windows 7 x86 and x64.
-* .NET 4.5 on Windows 8 Pro x64 and Windows 8.1 Pro x64.
-
-I use this software for automation in another system that runs for multiple days and it appears stable.
-
-==== Not Compatible ====
-SerialPortStream is not designed for the Compact Framework. Nor will it work in the Mono framework due to the heavy dependencies on the Win32 API.
-
-==== Untested, but should work: ====
-Theoretically it should work on the following, but it hasn't been tested.
-* It should work on Windows XP with .NET 4.0
-
-=== Installation ===
-You can download the release for 1.1.4, which contains binaries compiled against Framework version 4.0 and 4.5. You can also install the NuGet package at http://www.nuget.org/packages/SerialPortStream/
-
-=== Goals ===
-This project tries to achieve the following:
-* An implementation similar to the MS implementation of SerialPort. It's not meant to be 100% compatible, but instead provide similar functionality
-* Abstract the driver implementation and provide for a more reliable transport, by making writing serial data completely buffered. With the MS implementation, one can write data, but subsequently needs to check if all data is written or not. If it isn't written, then it needs to be retried. The SerialPortStream makes this easier
-* Provide for reliable and consistent behaviour. See the next section.
-
-=== Issues with MS Serial Port ===
-The SerialPortStream tries to solve the following issues observed:
-* Zach Saw describes issues regarding behaviour of the fAbortError flag in the Serial DCB. The SerialPortStream defines this flag.
-* Closing a serial port, then reopening it generally causes problems. The SerialPortStream shouldn't have this issue.
-* The ReadTo() implementation can subtly change the byte stream buffer, when one switches from characters to bytes. This problem occurs because the MS implementation actually converts the characters back to bytes into its buffer. So if you have UTF8, decoded some invalid characters and then have a timeout, this results in the invalid characters being converted back to bytes, resulting in "lost" data. I take some care when decoding bytes to characters to ensure a seamless and accurate transition between bytes and characters.
-* Write() gives the data to the serial port. If the operation is asynchronous, the callback results in the number of bytes that were actually transferred to the driver. You need to check yourself if this is valid or not. In the synchronous case, the data is simply thrown away. The SerialPortStream method simply copies data to a local buffer and uses asynchronous writes in a different thread. It works hard in the background to send out the data you provided. If the data can't be sent, then you get a TimeoutException without any data being buffered at all. So you can implement reliable protocols and your code is simpler.
-
-=== Extra Features ===
-* You can obtain the RingIndicator pin status.
-* The Read() and Write() buffers are completely independent of the low level Windows driver.
-
-==== Reading and Writing - Buffering ====
-Why is it interesting to perform buffering? A driver might be configured to be 4096 or 8192 bytes (which is quite typical). Testing with the PL2303 chipset, one can't write more than about 12KB with a single write operation.
-
-A Write buffer may be 128KB, which one writes to. The thread in the background will write the data and issue as many write calls as is necessary to get the job done. A Read buffer may be 5MB. The background thread will read from the serial port when ever data arrives and buffers into the 5MB.
-
-So long as the I/O thread in .NET an execute every 100-200ms, it can continue to read data from the driver. Your own application doesn't need to keep to such difficult time constraints. Such issues typically arise in Automation type environments where a computer has many different peripherals. So long as the process doesn't block, your main application might sleep for 10 seconds and you've still lost no data. The MS implementation wouldn't be so simple, you have to make sure that you perform frequent read operations else the driver itself might overflow (resulting in lost data).
-
-== Future Development ==
-The SerialPortStream has been in use for the last three years using the Windows platform. Work is currently underway on porting the code to the Mono Framework, so that it will also work under Linux.
-
-=== Mono ===
-The Windows implementation will continue to be developed under the Microsoft .NET framework and Mono for Windows will not be supported.
-
-The SerialPortStream will be ported over to Linux (development on Ubuntu 14.04.x) with the newest version of Mono (4.2.1 as of now). Don't use older versions (e.g. Ubuntu 14.04 comes with Mono 3.2.8 by default) as there are some serious errors in the System.Text implementation.
-
-The port will comprise a refactoring of the source bases to simplify the class structure (even for the Windows port) and rely on a C library that needs to be compiled for the platform in question. The C-Library is in work and requires CMake to compile.
+== Documentation ==
+* [[SerialPortStream Goals|Goals]]
+* [[SerialPortStream System Requirements|System Requirements and Compatibility]]
+* [[SerialPortStream Installation|Installation]]
+* [[SerialPortStream Testing|Testing]]
+* [[SerialPortStream Future Development|Future Development]]
