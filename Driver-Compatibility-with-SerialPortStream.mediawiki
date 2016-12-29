@@ -19,6 +19,10 @@ The solution is to use read interval time outs. This block hasn't been tested wi
  timeouts.ReadTotalTimeoutMultiplier = 0;
 
 == Future Technology Devices International (FTDI) ==
+The FTDI chipset is by far one of the most reliable and best working chip sets and drivers that I've encountered.
+
+=== Binary and Text Mode ===
+You must make sure to set the <tt>Binary</tt> flag in the DCB to <tt>true</tt>. [https://msdn.microsoft.com/en-us/library/windows/desktop/aa363214(v=vs.85).aspx MSDN] says that the <tt>fBinary</tt> flag should be set to <tt>TRUE</tt> as no other mode is supported. Setting this to false (or typically not setting it at all) will result in small delays in receiving data when a 0x0A byte is received. Setting to Binary mode avoids this delay.
 
 == Com 0 Com ==
 For Windows, [http://com0com.sourceforge.net/ com0com] is the software driver that is used often to test SerialPortStream from Windows XP to Windows 10 (1607). The Windows [https://msdn.microsoft.com/en-us/library/system.io.ports.serialport(v=vs.110).aspx SerialPort] class will only work with COMx interfaces, not names such as CNCA0. This implementation will work with CNCA0, etc.
