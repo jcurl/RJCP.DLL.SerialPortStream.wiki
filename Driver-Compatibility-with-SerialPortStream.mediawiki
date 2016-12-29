@@ -39,9 +39,21 @@ You should also refer to the document <tt>dll/serialunix/README.linux</tt> for m
 == 16550A ==
 This appears to be the only driver that I've tested that works flawlessly, including receiving invalid data, and properly handling parity errors on receive.
 
-== Prolific ==
-=== Parity for PL2303H, RA ===
-On receiving data that has parity errors, the PL2303H and PL2303RA all receive invalid data, not just for the byte that has the parity error, but a block of bytes.
+== Multiple Driver Issues ==
+=== Parity detection ===
+{| class=wikitable
+! Chipset !! Affected
+|-
+| PL2303H || YES
+|-
+| PL2303RA || YES
+|-
+| FTDI || YES
+|-
+| 16550A || NO
+|}
+
+On receiving data that has parity errors, the affected chip sets receive invalid data, not just for the byte that has the parity error, but a block of bytes.
 
 The test cases are
  libnserial/comptest
@@ -62,6 +74,37 @@ And in this case 0x44 was considered incorrect.
  0000040: 4041 4243 ff00 4445 4647 4849 4a4b 4c4d  @ABC..DEFGHIJKLM
  0000050: 4e4f 5051 5253 5455 5657 5859 5a5b 5c5d  NOPQRSTUVWXYZ[\]
 
-== Future Technology Devices International (FTDI) ==
-=== Parity ===
-The same issues as observed above for [[#Parity for PL2303H, RA]] are observed here also.
+=== Flow Control ===
+'''Affects''': ALL
+
+If you close the serial port while blocked (e.g. due to flow control), calling the serial_close() method may take an excessive amount of time. Times measured have been from 5 seconds to more than 21 seconds. It appears to be an issue in
+the Linux kernel when calling the close() system call.
+
+=== Garbage Data on Start ===
+{| class=wikitable
+! Chipset !! Affected
+|-
+| PL2303H || YES
+|-
+| PL2303RA || NO
+|-
+| FTDI || YES
+|-
+| 16550A || NO
+|}
+
+In some cases, when ending a program and restarting it, unexpected data can be read which never appeared on the wire. For more details, see the notes in: <tt>libnserial/NOTES.bug-serialportclose.txt</tt>
+
+The test program to recreate this (raw, without using the library) is given by: <tt>libnserial/comptest/kernelbug.c</tt>
+
+On opening the serial port, an initial read could return a variable number of zero bytes before all other data, but would only occur when the first "real" data arrives over the wire. So it is not possible to previously flush the serial port using operating system commands, or to continuously read.
+
+Tested was
+* Ubuntu 14.04.3 with kernel:
+** Linux leon-ubuntu 3.19.0-49-generic #55~14.04.1-Ubuntu SMP Fri Jan 22 11:23:34 UTC 2016 i686 i686 i686 GNU/Linux
+* Ubuntu 16.04
+** Linux leon-ubuntu 4.4.0-15-generic #31-Ubuntu SMP Fri Mar 18 19:08:31 UTC 2016 x86_64 x86_64 x86_64 GNU/Linux
+
+It was reported on Ubuntu Launchpad, but due to lack of time wasn't further investigated.
+
+https://bugs.launchpad.net/ubuntu/+source/linux/+bug/1542862
