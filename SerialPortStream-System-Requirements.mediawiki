@@ -10,11 +10,12 @@ This is an Assembly (library) component and is not designed to run standalone, b
 Software has been developed using:
 * .NET 4.0 and 4.5 on Windows 7 x86 and x64.
 * .NET 4.5 on Windows 8 Pro x64 and Windows 8.1 Pro x64.
+* Mono 4.2.8 or later on Ubuntu 16.04
 
 I use this software for automation in another system that runs for multiple days and it appears stable.
 
 == Not Compatible ==
-SerialPortStream is not designed for the Compact Framework. Nor will it work in the Mono framework due to the heavy dependencies on the Win32 API.
+SerialPortStream is not designed for the Compact Framework.
 
 == Untested, but should work ==
 Theoretically it should work on the following, but it hasn't been tested.
