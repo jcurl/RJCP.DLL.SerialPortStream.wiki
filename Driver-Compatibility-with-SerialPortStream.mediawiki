@@ -47,6 +47,11 @@ See [https://github.com/jcurl/SerialPortStream/issues/12 Issue #12] on GitHUB. W
 
 Behaviour can still be reproduced for those drivers when setting the Break state property direct.
 
+== Other General Issues ==
+=== Break State is Not Supported ===
+Not all serial port drivers support a break state.
+* [https://github.com/jcurl/SerialPortStream/issues/2 Issue #2] describes a u-Blox Cellular Modem that raises exceptions.
+
 = Linux =
 You should also refer to the document <tt>dll/serialunix/README.linux</tt> for more information. Some of it is repeated here.
 
