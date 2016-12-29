@@ -1,10 +1,11 @@
 == Future Development ==
-The SerialPortStream has been in use for the last three years using the Windows platform. Work is currently underway on porting the code to the Mono Framework, so that it will also work under Linux.
+The SerialPortStream has been in use for the last five years using the Windows platform.
 
 === Mono for Linux ===
-The SerialPortStream will be ported over to Linux (development on Ubuntu 14.04.x) with the newest version of Mono (4.2.1 as of now). Don't use older versions (e.g. Ubuntu 14.04 comes with Mono 3.2.8 by default) as there are some serious errors in the System.Text implementation.
+Now implemented for Mono and tested on Ubuntu 16.04.
 
-The port will comprise a refactoring of the source bases to simplify the class structure (even for the Windows port) and rely on a C library that needs to be compiled for the platform in question. The C-Library is in work and requires CMake to compile.
+=== .NET Core ===
+There have been a few requests in getting the library working on .NET Core. Some work has been done by the community and it seems the work required is minimal. Investigations are ongoing on how best to package the SerialPortStream library with NuGet.
 
 === Other Mono Versions ===
 The Windows implementation will continue to be developed under the Microsoft .NET framework and Mono for Windows will not be supported.
