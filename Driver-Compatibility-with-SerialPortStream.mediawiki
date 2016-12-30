@@ -1,7 +1,11 @@
 This section is intended to capture some of the quirks and behaviours of serial drivers. The SerialPortStream implementation is very reliant on how the Operating System behaves and how individual drivers behave.
 
 = Design Considerations in the Application Layer =
+== Don't use Parity as a Reliable Check Mechanism ==
 When designing your software to talk over the serial port, do not rely on the correctness of error checking (e.g. Parity). Instead, use packet based protocols with your own CRC checks (or use existing protocols for your design, such as HDLC).
+
+== Hardware Flow Control isn't Generally Reliable ==
+When testing hardware flow control on multiple drivers, I've observed issues with flow control not releasing, or working as expected. See below for more details.
 
 = Windows =
 == Prolific ==
@@ -23,13 +27,87 @@ The solution is to use read interval time outs. This block hasn't been tested wi
  timeouts.ReadTotalTimeoutConstant = 100;
  timeouts.ReadTotalTimeoutMultiplier = 0;
 
+=== Block Size on Write ===
+Issue? NO. Workaround in code available.
+
+It's my experience that a Prolific PL2303H driver will not send an arbitrary size block of data in one write operation. My tests show that it accepts large blocks, but finishes the overlapped I/O after 12032 or 11776 bytes. This makes it more important that the SerialPortStream buffer the write data and automatically resends the data when finished.
+
+Note, low level serial timeouts used are:
+
+ WriteTotalTimeoutMultipler = 0
+ WriteTotalTimeoutConstant = 0
+
+If WriteTotalTimeoutConstant is 500ms, then blocks of 6144 or 5888 bytes are sent (at a baud of 115200, 6144 bytes is 533ms, 5888 bytes is 511ms). This kind of behaviour doesn't seem to be a problem, one just needs to be aware that generally a WriteFile() won't write all data (which is why the SerialPortStream will buffer the data for you).
+
+=== Writing and the TX_EMPTY Event ===
+Issue? NO. Workaround in code available.
+
+In a simple test where 128KB of random data is sent from a Prolific adapter, the WriteFile() events occur generally before the WaitCommEvent() with the flag TX_EMPTY. I would have expected this to be generated only once, as observed by the FTDI driver.
+
+=== Hardware Flow Control ===
+Issue? YES.
+
+When enabling Hardware Flow Control for the PL2303H when reading from the serial port, we observe that it doesn't release the CTS line as expected.
+
+The test setup was to implement an artificial delay in the serial thread loop (of 1000ms), to simulate a badly behaving process. While the serial thread isn't able to receive data, it is expected that the driver set the CTS line when too much data has arrived, and release the CTS line when data has been read from the buffer.
+
+An external program, such as ZOC or TeraTerm was used to send data via an FTDI based serial port, or a physical 16550A UART (on an older computer).
+
+The following PL2303 drivers were tested and all have problems:
+* Prolific Driver Win 7 x86; Date 26.07.2012; Version 3.4.36.247
+* Prolific Driver Win 7 x86; Date 31.07.2007; Version 3.2.0.0
+* Prolific Driver Win 7 x86; Date 03.08.2005; Version 2.0.0.19 (unsigned)
+* Hardware: SiteCom CN-116
+
+We see from TeraTerm, that the first 3000 bytes are sent. Then no more data is sent. The SerialPortStream serial thread doesn't get an event indicating RX_CHAR anymore. We confirmed this with sniffing programs that hook into kernel32.dll that this is the case (not that there is a logic problem in the SerialPortStream).
+
+The sender doesn't send any data, because it sees the PL2303H indicates to ''not'' send data. If the sender or the receiver (or both) have hardware flow control disabled, then data is sent (with the possibility of data overflow of course). 
+
+If the roles are reversed, so that data is received with hardware flow control enabled, but the PL2303 is sending data (instead of receiving), small chunks of data (4096 bytes, as configured to the drivers for the driver input buffer - independent of the SerialPortStream receive buffer) are sent, quickly for a short period of time, then pauses, repeating every second. This is the expected behaviour.
+
+==== Workarounds - No Luck ====
+There are no known workarounds with the PL2303 driver that I could find, other than to not use a PL2303 for receiving data, or by turning off hardware flow control completely.
+
+<ul>
+<li>Tried to perform a read regardless of the EV_RXCHAR event, to test if data is really present. No data is read, indicating that the sending application doesn't send the data and that EV_RXCHAR is behaving as expected.</li>
+<li>Getting the DCB and rewriting the DCB doesn't help.</li>
+<li>Trying to write the RTS parameter explicitly with the code below, resulted in error 87 (ERROR_INVALID_PARAMETER)</li>
+<li>After fixing reading errors with the PL2303, retested and the issue with Hardware Flow control remains</li>
+</ul>
+
+ Native.DCB m_Dcb = new Native.DCB();
+ Native.GetCommState(m_ComPortHandle, ref m_Dcb);
+ if ((m_Dcb.Flags & Native.DcbFlags.RtsControlMask) == Native.DcbFlags.RtsControlHandshake) {
+   if (!Native.EscapeCommFunction(m_ComPortHandle, Native.ExtendedFunctions.SETRTS)) {
+     Console.WriteLine("Couldn't set RTS: {0}", Marshal.GetLastWin32Error());
+   }
+ }
+
 == Future Technology Devices International (FTDI) ==
 The FTDI chipset is by far one of the most reliable and best working chip sets and drivers that I've encountered.
 
-=== Binary and Text Mode ===
-Issue? NO. Workaround in code available.
+=== EOF Character ===
+Issue? YES. Ensure you have sufficient time outs in your code.
 
-You must make sure to set the <tt>Binary</tt> flag in the DCB to <tt>true</tt>. [https://msdn.microsoft.com/en-us/library/windows/desktop/aa363214(v=vs.85).aspx MSDN] says that the <tt>fBinary</tt> flag should be set to <tt>TRUE</tt> as no other mode is supported. Setting this to false (or typically not setting it at all) will result in small delays in receiving data when a 0x0A byte is received. Setting to Binary mode avoids this delay.
+The FTDI driver interprets the EOF character (set to default 0x1A). When reading data, it may be that a timeout of 100ms is too short. When using a test case to sending random data, with a buffer timeout of 100ms from a PL2303 chipset to a FTDI chipset (for reading), on reception of the 0x1A character, a small pause in reading is observed, so that no data is received, unless a second read is made, or a timeout of 180ms or more is used.
+
+In particular, the small loop:
+
+ SerialPortStream dst = new SerialPortStream(c_DestPort, 115200, 8, Parity.None, StopBits.One);
+ dst.ReadTimeout = 170;
+ 
+ // Receive sent data
+ int rcv = 0;
+ byte[] rcvbuf = new byte[150000];
+ while (rcv < rcvbuf.Length) {
+   int b = dst.Read(rcvbuf, rcv, rcvbuf.Length - rcv);
+   if (b == 0) break;
+   rcv += b;
+ }
+
+The last byte to be received, when dst.ReadTimeout is only 100ms, is the character 0x1A. It was observed, that by changing the DCB EOF character, the behaviour changes, so that the last byte is the same as the DCB EOF character. According to the documentation by FTDI D2XX Programmer's Guide, the EOF character should be ignored when the fBinary flag is used, as this is what is documented by MSDN DCB structure, any other flag other than fBinary being 1 is not supported).
+
+In any case, this is simple to work around, simply increase the timeouts.
 
 == Com-0-Com ==
 For Windows, [http://com0com.sourceforge.net/ com0com] is the software driver that is used often to test SerialPortStream from Windows XP to Windows 10 (1607). The Windows [https://msdn.microsoft.com/en-us/library/system.io.ports.serialport(v=vs.110).aspx SerialPort] class will only work with COMx interfaces, not names such as CNCA0. This implementation will work with CNCA0, etc.
