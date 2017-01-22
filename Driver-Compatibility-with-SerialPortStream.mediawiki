@@ -171,11 +171,38 @@ And in this case 0x44 was considered incorrect.
  0000040: 4041 4243 ff00 4445 4647 4849 4a4b 4c4d  @ABC..DEFGHIJKLM
  0000050: 4e4f 5051 5253 5455 5657 5859 5a5b 5c5d  NOPQRSTUVWXYZ[\]
 
-=== Flow Control ===
-'''Affects''': ALL
+=== Hardware Flow Control ===
+==== Closing or Disposing ====
+{| class=wikitable
+! Chipset !! Affected
+|-
+| PL2303H || YES
+|-
+| PL2303RA || YES
+|-
+| FTDI || YES
+|-
+| 16550A || NO
+|}
 
-If you close the serial port while blocked (e.g. due to flow control), calling the serial_close() method may take an excessive amount of time. Times measured have been from 5 seconds to more than 21 seconds. It appears to be an issue in
-the Linux kernel when calling the close() system call.
+If you close the serial port while send blocked (e.g. due to flow control being active and the remote side has the RTS signal disabled), calling the serial_close() method may take an excessive amount of time. Times are typically 30 seconds and blocks in the Linux close() system call.
+
+As soon as the process is no longer send blocked, the close follows immediately.
+
+==== Changing Properties ====
+{| class=wikitable
+! Chipset !! Affected
+|-
+| PL2303H || YES
+|-
+| PL2303RA || YES
+|-
+| FTDI || YES
+|-
+| 16550A || YES
+|}
+
+You should not change the properties of the serial port (baudrate, flow control, etc.) with anything that might call the tcsetattr() Linux system call. Doing so will block the thread forever, until data can be sent again.
 
 === Garbage Data on Start ===
 {| class=wikitable
