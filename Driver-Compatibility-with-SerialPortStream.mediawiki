@@ -182,6 +182,8 @@ And in this case 0x44 was considered incorrect.
 |-
 | FTDI || YES
 |-
+| CP210x UART Bridge || YES
+|-
 | 16550A || NO
 |}
 
@@ -200,6 +202,8 @@ As soon as the process is no longer send blocked, the close follows immediately.
 | FTDI || YES
 |-
 | 16550A || YES
+|-
+| CP210x UART Bridge || YES
 |}
 
 You should not change the properties of the serial port (baudrate, flow control, etc.) with anything that might call the tcsetattr() Linux system call. Doing so will block the thread forever, until data can be sent again.
@@ -215,6 +219,8 @@ You should not change the properties of the serial port (baudrate, flow control,
 | FTDI || YES
 |-
 | 16550A || NO
+|-
+| CP210x UART Bridge || NO
 |}
 
 In some cases, when ending a program and restarting it, unexpected data can be read which never appeared on the wire. For more details, see the notes in: <tt>libnserial/NOTES.bug-serialportclose.txt</tt>
