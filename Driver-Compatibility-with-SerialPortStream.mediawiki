@@ -126,15 +126,18 @@ See [https://github.com/jcurl/SerialPortStream/issues/12 Issue #12] on GitHUB. W
 Behaviour can still be reproduced for those drivers when setting the Break state property direct.
 
 == Silicon Labs CP2102 USB to UART Bridge ==
-Using version 6.7.0.0, which is found on Windows 7 x86 automatically using Windows Update.
+Using version 6.7.0.0 (*best version till now*), which is found on Windows 7 x86 automatically using Windows Update.
 
 Modem signals test cases wouldn't work as expected. We know that the hardware supports this because tests on Linux showed correct behaviour. The following test cases failed, indicating that querying the pins and waiting for the driver to raise events, didn't work as expected.
-* WaitForDsrChangedEvent
-* WaitForCtsChangedEvent
-* ModemSignals
-* ModemSignalsWithSleep10
+* WaitForDsrChangedEvent, WaitForCtsChangedEvent fail
+* ModemSignals, ModemSignalsWithSleep10 fail
 
-Using 6.7.4.261 from the Silicon Labs website:
+Using 6.7.4.261 from the Silicon Labs website has some severe errors over the Windows version 6.7.0:
+* CloseWhenBlocked, CloseWhenFlushBlocked, DisposedWhenBlocked, DisposedWhenFlushBlocked fail, as closing requires 30 seconds (similar behaviour observed under Linux)
+* ClosedWhenBlockedResetHandshake passes, which shows that we can turn off flow control and the test case passes as expected, avoiding the 30 second timeout.
+* Flush fails. Unknown why.
+* WaitForDsrChangedEvent, WaitForCtsChangedEvent fail as the driver doesn't raise events
+* ModemSignals, ModemSignalsWithSleep10 fail as the driver doesn't report the correct signal state
 
 == Other General Issues ==
 === Break State is Not Supported ===
