@@ -135,7 +135,7 @@ Modem signals test cases wouldn't work as expected. We know that the hardware su
 Using 6.7.4.261 from the Silicon Labs website has some severe errors over the Windows version 6.7.0:
 * CloseWhenBlocked, CloseWhenFlushBlocked, DisposedWhenBlocked, DisposedWhenFlushBlocked fail, as closing requires 30 seconds (similar behaviour observed under Linux)
 * ClosedWhenBlockedResetHandshake passes, which shows that we can turn off flow control and the test case passes as expected, avoiding the 30 second timeout.
-* Flush fails. Unknown why.
+* Flush fails due to too early an event indicating TX-BUFFER EMPTY
 * WaitForDsrChangedEvent, WaitForCtsChangedEvent fail as the driver doesn't raise events
 * ModemSignals, ModemSignalsWithSleep10 fail as the driver doesn't report the correct signal state
 
