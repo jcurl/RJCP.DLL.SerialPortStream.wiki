@@ -161,6 +161,7 @@ The test cases are
 
 The case sets byte offset 0x45 as having the wrong parity. Even Parity should be sent on the wire as 0xC5. Odd Parity should be sent on the wire as 0x45.
 
+==== PL2303H, PL2303RA, FTDI ==== 
 For PL2303H, PL2303RA, FTDI, bytes 0x3A to 0x45 were considered incorrect, even though only bytes 0x45 was the only incorrectly sent byte.
 
  0000030: 3031 3233 3435 3637 3839 ff00 3aff 003b  0123456789..:..;
@@ -173,6 +174,7 @@ And in this case 0x44 was considered incorrect.
  0000040: 4041 4243 ff00 4445 4647 4849 4a4b 4c4d  @ABC..DEFGHIJKLM
  0000050: 4e4f 5051 5253 5455 5657 5859 5a5b 5c5d  NOPQRSTUVWXYZ[\]
 
+==== CP210x UART Bridge ==== 
 For the CP210x UART Bridge, the results are a little different. There is no parity detection, it appears as if the receiver is simply set to 7-bit data and parity errors are ignored.
 
 Parity7E1 sent: (sent 0x45 instead of 0xC5)
