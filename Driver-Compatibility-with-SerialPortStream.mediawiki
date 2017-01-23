@@ -126,7 +126,7 @@ See [https://github.com/jcurl/SerialPortStream/issues/12 Issue #12] on GitHUB. W
 Behaviour can still be reproduced for those drivers when setting the Break state property direct.
 
 == Silicon Labs CP2102 USB to UART Bridge ==
-Using version 6.7.0.0 (*best version till now*), which is found on Windows 7 x86 automatically using Windows Update.
+Using version 6.7.0.0 ('''best version till now'''), which is found on Windows 7 x86 automatically using Windows Update.
 
 Modem signals test cases wouldn't work as expected. We know that the hardware supports this because tests on Linux showed correct behaviour. The following test cases failed, indicating that querying the pins and waiting for the driver to raise events, didn't work as expected.
 * WaitForDsrChangedEvent, WaitForCtsChangedEvent fail
