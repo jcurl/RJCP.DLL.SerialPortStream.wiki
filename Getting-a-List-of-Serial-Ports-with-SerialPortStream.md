@@ -12,6 +12,7 @@ This method is compatible with the Microsoft implementation
 ## Port Descriptions
 
 To get a description about the serial port also:
+
     using System.Diagnostic;
 
     foreach (SerialPortStream.PortDescription desc in SerialPortStream.GetPortDescriptions()) {
