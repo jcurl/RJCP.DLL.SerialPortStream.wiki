@@ -2,7 +2,8 @@ SerialPortStream uses two mechanisms to obtain details about serial ports: the r
 
 ## List of COM ports
 
-This method is compatible with the Microsoft implementation
+This method is compatible with the Microsoft implementation:
+
     using System.Diagnostic;
 
     foreach (string c in SerialPortStream.GetPortNames()) {
