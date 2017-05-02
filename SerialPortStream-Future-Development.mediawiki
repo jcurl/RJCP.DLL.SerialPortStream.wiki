@@ -5,7 +5,7 @@ The SerialPortStream has been in use for the last five years using the Windows p
 Now implemented for Mono and tested on Ubuntu 16.04.
 
 === .NET Core ===
-There have been a few requests in getting the library working on .NET Core. Some work has been done by the community and it seems the work required is minimal. Investigations are ongoing on how best to package the SerialPortStream library with NuGet.
+There have been a few requests in getting the library working on .NET Core. Since version 2.1.1 we support .NET Standard 1.5 for Linux and Windows. This is not the main goal of the project and support is not as strong for .NET Standard as for Net FX 4.0 and later.
 
 === Other Mono Versions ===
 The Windows implementation will continue to be developed under the Microsoft .NET framework and Mono for Windows will not be supported.
