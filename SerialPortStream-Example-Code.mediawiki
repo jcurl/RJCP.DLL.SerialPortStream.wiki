@@ -1,0 +1,9 @@
+== Code Examples ==
+Here we go over some common examples on how to use this library. This documentation is for version 2.0.0.0 or later.
+
+* [[Getting a List of Serial Ports with SerialPortStream]]
+* [[Overview of SerialPortStream properties]]
+* [[Opening and Closing the SerialPortStream]]
+* [[Reading and Writing byte streams with SerialPortStream]]
+* [[Character streams with SerialPortStream]]
+* [[Events raised by SerialPortStream]]
