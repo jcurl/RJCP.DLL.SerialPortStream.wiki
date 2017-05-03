@@ -13,6 +13,8 @@ Through the implementation of SerialPortStream, I've used [http://ilspy.net/ ILS
 * [[SerialPortStream System Requirements|System Requirements and Compatibility]]
 * [[SerialPortStream Installation|Installation]]
 * [[SerialPortStream Example Code|Example Code]]
-* [[SerialPortStream Testing|Testing]]
+* Debugging
+** [[SerialPortStream Testing|Tracing]]
+** [[SerialPortStream Testing|Providing Debug Info]]
 * [[SerialPortStream Future Development|Future Development]]
 * [[Driver Compatibility with SerialPortStream]]
