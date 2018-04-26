@@ -144,6 +144,9 @@ Using 6.7.4.261 from the Silicon Labs website has some severe errors over the Wi
 Not all serial port drivers support a break state.
 * [https://github.com/jcurl/SerialPortStream/issues/2 Issue #2] describes a u-Blox Cellular Modem that raises exceptions.
 
+=== IRQ Sharing ===
+If you are using on-board hardware and are having intermittent problems from your driver, ensure that there is no IRQ sharing. Not all drivers properly check their status on IRQ and report. See [https://github.com/jcurl/SerialPortStream/issues/47#issuecomment-384404128 Issue #47].
+
 = Linux =
 You should also refer to the document <tt>dll/serialunix/README.linux</tt> for more information. Some of it is repeated here.
 
