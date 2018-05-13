@@ -241,17 +241,17 @@ You should not change the properties of the serial port (baudrate, flow control,
 
 === Garbage Data on Start ===
 {| class=wikitable
-! Chipset !! Affected
+! Chipset !! Affected Ubuntu 14.04 / 16.04 !! Affected Ubuntu 18.04
 |-
-| PL2303H || YES
+| PL2303H || YES || YES
 |-
-| PL2303RA || NO
+| PL2303RA || NO || YES
 |-
-| FTDI || YES
+| FTDI || YES || NO
 |-
-| 16550A || NO
+| 16550A || NO || ?
 |-
-| CP210x UART Bridge || NO
+| CP210x UART Bridge || NO || ?
 |}
 
 In some cases, when ending a program and restarting it, unexpected data can be read which never appeared on the wire. For more details, see the notes in: <tt>libnserial/NOTES.bug-serialportclose.txt</tt>
@@ -262,10 +262,12 @@ On opening the serial port, an initial read could return a variable number of ze
 
 Tested was
 * Ubuntu 14.04.3 with kernel:
-** Linux leon-ubuntu 3.19.0-49-generic #55~14.04.1-Ubuntu SMP Fri Jan 22 11:23:34 UTC 2016 i686 i686 i686 GNU/Linux
+** Linux t61p 3.19.0-49-generic #55~14.04.1-Ubuntu SMP Fri Jan 22 11:23:34 UTC 2016 i686 i686 i686 GNU/Linux
 * Ubuntu 16.04
-** Linux leon-ubuntu 4.4.0-15-generic #31-Ubuntu SMP Fri Mar 18 19:08:31 UTC 2016 x86_64 x86_64 x86_64 GNU/Linux
-** Linux leon-ubuntu 4.4.0-59-generic #80-Ubuntu SMP Fri Jan 6 17:36:54 UTC 2017 i686 i686 i686 GNU/Linux
+** Linux t61p 4.4.0-15-generic #31-Ubuntu SMP Fri Mar 18 19:08:31 UTC 2016 x86_64 x86_64 x86_64 GNU/Linux
+** Linux t61p 4.4.0-59-generic #80-Ubuntu SMP Fri Jan 6 17:36:54 UTC 2017 i686 i686 i686 GNU/Linux
+* Ubuntu 18.04
+** Linux i74930k 4.15.0-20-generic #21-Ubuntu SMP Tue Apr 24 06:16:15 UTC 2018 x86_64 x86_64 x86_64 GNU/Linux
 
 It was reported on Ubuntu Launchpad, but due to lack of time wasn't further investigated.
 
