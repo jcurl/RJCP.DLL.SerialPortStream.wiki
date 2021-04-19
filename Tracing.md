@@ -1,5 +1,9 @@
 # TraceSwitch Settings
 
+> *WARNING*:
+>
+> The documentation here works for .NET FX (versions .NET 4.0 - 4.8), and not for .NET Standard, .NET Core or .NET 5.0 or later as the tracing framework provided by Microsoft has changed and is no longer compatible. 
+
 The SerialPortStream object has a TraceSwitch that you can use to debug your program (or the SerialPortStream itself) if something isn't behaving as you'd expect. The name of the trace source is:
  IO.Ports.SerialPortStream
 
