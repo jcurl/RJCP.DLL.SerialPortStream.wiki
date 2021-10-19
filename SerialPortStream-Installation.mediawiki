@@ -8,7 +8,7 @@ You can download the binary DLL file from the releases page of GitHub.
 
 https://github.com/jcurl/SerialPortStream/releases
 
-== Ubuntu Packages ==
+== Ubuntu Packages for libnserial wrapper library ==
 
 You should install the latest version of libnserial. The package for Ubuntu is given on the release pages. For other Operating Systems, build and install from sources (see the folder dll\serialunix for more information).
 
