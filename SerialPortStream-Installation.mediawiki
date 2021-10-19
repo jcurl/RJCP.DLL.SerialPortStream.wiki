@@ -8,6 +8,29 @@ You can download the binary DLL file from the releases page of GitHub.
 
 https://github.com/jcurl/SerialPortStream/releases
 
+== Ubuntu Packages ==
+
+You should install the latest version of libnserial. The package for Ubuntu is given on the release pages. For other Operating Systems, build and install from sources (see the folder dll\serialunix for more information).
+
+ # apt install libnserial_1.1.4-0ubuntu1~focal1_amd64.deb
+
+* 1.1.4
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.0.0/libnserial-1.1.4-0ubuntu1.trusty1.zip libnserial-1.1.4 trusty 32/64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.0.0/libnserial-1.1.4-0ubuntu1.xenial1.zip libnserial-1.1.4 xenial 32/64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.0.0/libnserial-1.1.4-0ubuntu1.yakkety1.zip libnserial-1.1.4 yakkety 32/64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.0.0/libnserial-1.1.4-0ubuntu1.zesty1.zip libnserial-1.1.4 zesty 32/64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.0.0/libnserial-1.1.4-0ubuntu1.artful1.zip libnserial-1.1.4 artful 32/64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.0.0/libnserial-1.1.4-0ubuntu1.bionic1.zip libnserial-1.1.4 bionic 32/64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.0.0/libnserial-1.1.4-0ubuntu1.cosmic1.zip libnserial-1.1.4 cosmic 32/64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.2.0/libnserial-1.1.4-0ubuntu1.disco1.zip libnserial-1.1.4 disco 64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.2.0/libnserial-1.1.4-0ubuntu1.eoan1.zip libnserial-1.1.4 eoan 64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.2.0/libnserial-1.1.4-0ubuntu1.focal1.zip libnserial-1.1.4 focal 64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.2.2.0/libnserial-1.1.4-0ubuntu1.groovy1.zip libnserial-1.1.4 groovy 64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.3.1.0/libnserial-1.1.4-0ubuntu1.hirsute1.zip libnserial-1.1.4 hirsute 64-bit]
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.3.1.0/libnserial-1.1.4-0ubuntu1.impish1.zip libnserial-1.1.4 impish 64-bit]
+* 1.1.2
+** [https://github.com/jcurl/SerialPortStream/releases/download/release%2F2.1.2.0/libnserial_1.1.2-0ubuntu1.precise1.zip libnserial-1.1.2-precise 32/64-bit]
+
 = Versioning =
 
 The version numbers of the DLLs are of the form "x.y.z.b". The following convention is used to describe compatibility with other versions, taken to mean similar things from the Unix world. 
